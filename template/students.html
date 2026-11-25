@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}Students{% endblock %}
+
+{% block content %}
+<section class="page-heading students-heading">
+    <div>
+        <p class="eyebrow">YOUR PEOPLE, ALL IN ONE PLACE</p>
+        <h1>Student directory <span class="heading-count">{{ students|length }}</span></h1>
+        <p class="page-subtitle">A little organization goes a long way. Manage your student records here.</p>
+    </div>
+    <button class="button button-primary" id="open-add-student" type="button">
+        <span aria-hidden="true">＋</span> Add a student
+    </button>
+</section>
+
+<section class="panel directory-panel">
+    <div class="directory-toolbar">
+        <div>
+            <h2>All students <span class="result-count">{{ students|length }}</span></h2>
+            <p class="toolbar-subtitle">Your student records, looking lovely and organized.</p>
+        </div>
+        <label class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="visually-hidden">Search students</span>
+            <input id="student-search" type="search" placeholder="Search students..." autocomplete="off">
+            <kbd>/</kbd>
+        </label>
+    </div>
+
+    {% if students %}
+    <div class="table-wrap directory-table-wrap">
+        <table class="student-table directory-table">
+            <thead>
+                <tr><th>STUDENT</th><th>EMAIL ADDRESS</th><th>COURSE</th><th>STATUS</th><th class="actions-heading">ACTIONS</th></tr>
+            </thead>
+            <tbody id="student-rows">
+                {% for student in students %}
+                <tr class="student-row" data-search="{{ student['name'] }} {{ student['email'] }} {{ student['course'] }}">
+                    <td><div class="student-cell"><span class="avatar {{ loop.cycle('avatar-peach', 'avatar-sky', 'avatar-lime', 'avatar-rose', 'avatar-indigo') }}">{{ student["name"][:1]|upper }}</span><span class="student-name">{{ student["name"] }}</span></div></td>
+                    <td class="muted-cell">{{ student["email"] }}</td>
+                    <td><span class="course-pill">{{ student["course"] }}</span></td>
+                    <td><span class="status-pill"><span></span> Enrolled</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="icon-button edit-student" type="button"
+                                data-id="{{ student['id'] }}"
+                                data-name="{{ student['name'] }}"
+                                data-email="{{ student['email'] }}"
+                                data-course="{{ student['course'] }}"
+                                aria-label="Edit {{ student['name'] }}">✎</button>
+                            <form action="{{ url_for('delete_student', student_id=student['id']) }}" method="post" class="delete-form">
+                                <button class="icon-button delete-button" type="submit" aria-label="Delete {{ student['name'] }}">⌫</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="no-search-results" id="no-search-results" hidden>No students match that search. Try another name, email or course.</div>
+    </div>
+    {% else %}
+    <div class="empty-state directory-empty">
+        <span class="empty-illustration" aria-hidden="true">♧</span>
+        <h3>No students just yet</h3>
+        <p>Add your first student and their details will show up right here.</p>
+        <button class="button button-soft" type="button" data-open-student>Add your first student</button>
+    </div>
+    {% endif %}
+</section>
+
+<dialog class="student-dialog" id="student-dialog" aria-labelledby="dialog-title">
+    <form class="student-form" id="student-form" action="{{ url_for('add_student') }}" data-update-url="{{ url_for('update_student', student_id=0) }}" method="post">
+        <div class="dialog-heading">
+            <div>
+                <p class="eyebrow">STUDENT DETAILS</p>
+                <h2 id="dialog-title">Add a student</h2>
+                <p class="dialog-subtitle">A few details and you're all set.</p>
+            </div>
+            <button class="dialog-close" id="close-student-dialog" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <div class="form-fields">
+            <label for="student-name">Full name <span>*</span></label>
+            <input id="student-name" name="name" type="text" placeholder="e.g. Jamie Parker" maxlength="120" required>
+            <label for="student-email">Email address <span>*</span></label>
+            <input id="student-email" name="email" type="email" placeholder="jamie@example.com" maxlength="254" required>
+            <label for="student-course">Course <span>*</span></label>
+            <input id="student-course" name="course" type="text" placeholder="e.g. Biology" maxlength="120" required>
+        </div>
+        <div class="dialog-actions">
+            <button class="button button-quiet" id="cancel-student-dialog" type="button">Cancel</button>
+            <button class="button button-primary" id="save-student" type="submit">Add student</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

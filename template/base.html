@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>{% block title %}CampusDesk{% endblock %} · Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('dashboard') }}" aria-label="CampusDesk home">
+                <span class="brand-mark">C</span>
+                <span class="brand-name">campus<span>desk</span></span>
+            </a>
+            <div class="sidebar-label">Workspace</div>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a class="nav-link {% if request.endpoint == 'dashboard' %}is-active{% endif %}" href="{{ url_for('dashboard') }}">
+                    <span class="nav-icon" aria-hidden="true">⌂</span> Overview
+                </a>
+                <a class="nav-link {% if request.endpoint == 'students' %}is-active{% endif %}" href="{{ url_for('students') }}">
+                    <span class="nav-icon" aria-hidden="true">♧</span> Students
+                    <span class="nav-arrow" aria-hidden="true">›</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <span class="help-icon" aria-hidden="true">✦</span>
+                    <strong>Need a hand?</strong>
+                    <p>Keep your student records up to date from one place.</p>
+                    <a href="{{ url_for('students') }}">Manage records <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="profile">
+                    <span class="avatar avatar-indigo">CD</span>
+                    <span class="profile-copy"><strong>Campus Admin</strong><small>Administrator</small></span>
+                    <span class="profile-dots" aria-hidden="true">···</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+                <div class="topbar-actions">
+                    <span class="today-label" id="today-label"></span>
+                    <span class="topbar-avatar">A</span>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}" role="status">
+                                <span aria-hidden="true">{% if category == 'success' %}✓{% else %}!{% endif %}</span>
+                                {{ message }}
+                                <button class="flash-dismiss" type="button" aria-label="Dismiss message">×</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+            <footer class="footer">© <span id="current-year"></span> CampusDesk <span>·</span> Made for better learning</footer>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
